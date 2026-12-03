@@ -1,0 +1,34 @@
+name: Reusable Node/TS CI
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        type: string
+        default: "22"
+      run-depcruise:
+        type: boolean
+        default: false
+      run-knip:
+        type: boolean
+        default: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - if: inputs.run-depcruise
+        run: pnpm exec depcruise --config .dependency-cruiser.cjs src packages
+      - if: inputs.run-knip
+        run: pnpm exec knip

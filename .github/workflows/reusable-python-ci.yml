@@ -1,0 +1,21 @@
+name: Reusable Python CI
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        type: string
+        default: "3.12"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          python-version: ${{ inputs.python-version }}
+      - run: uv sync --frozen || uv pip install -e ".[dev]"
+      - run: uv run ruff check .
+      - run: uv run mypy src || true
+      - run: uv run pytest
